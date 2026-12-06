@@ -20,6 +20,12 @@ function toggleMenu(open) {
   }
 }
 menu.onclick = () => toggleMenu(!document.body.classList.contains('menu-open'));
+document.addEventListener('click', event => {
+  if (!document.body.classList.contains('menu-open') || byId('folder-dialog').open) return;
+  if (event.target.closest('aside, dialog, button, input, select, textarea, summary, label, a')) return;
+  toggleMenu(false);
+  menu.focus();
+});
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && !byId('folder-dialog').open && document.body.classList.contains('menu-open')) {
     toggleMenu(false);
@@ -219,6 +225,14 @@ function showProjectChoices(areaId, projectId) {
   showSelection();
 }
 
+// 목록마다 다른 기본값을 포함해, 편집을 시작한 시점과 현재 입력값을 비교한다.
+let initialDraft;
+function draftSnapshot() {
+  return JSON.stringify(Array.from(editor.querySelectorAll('input, textarea, select'), input => [
+    input.closest('[data-id]')?.dataset.id, input.value, input.checked
+  ]));
+}
+
 function openEditor(task) {
   editingId = task?.id ?? null;
   field.value = task?.title ?? '';
@@ -258,10 +272,16 @@ function openEditor(task) {
   dateLimits();
   field.setCustomValidity('');
   document.querySelector('#save').textContent = task ? '저장' : '등록';
+  initialDraft = draftSnapshot();
   editor.hidden = false;
   field.focus();
 }
 document.querySelector('#add').onclick = () => {
+  if (!editor.hidden && draftSnapshot() !== initialDraft &&
+      !confirm('저장하지 않은 작성 내용을 버리고 새 할 일을 작성할까요?')) {
+    field.focus();
+    return;
+  }
   if (search.value.trim()) nav.firstElementChild.click();
   openEditor();
 };

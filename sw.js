@@ -1,6 +1,6 @@
 // 앱 파일을 변경해 배포할 때 버전을 올린다. 새 버전은 기존 창을 닫은 뒤 적용된다.
 const prefix = 'momentum-shell:' + self.registration.scope + ':';
-const cacheName = prefix + 'b402a528485a92c03f32';
+const cacheName = prefix + '4ea94433d7d277cbc7ba';
 const files = [
   'index.html', 'assets/css/style.css', 'assets/js/app.js', 'manifest.webmanifest',
   'assets/icons/momentum-180.png', 'assets/icons/momentum-192.png', 'assets/icons/momentum-512.png'
