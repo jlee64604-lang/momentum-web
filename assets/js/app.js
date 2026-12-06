@@ -429,23 +429,19 @@ function renderTasks() {
   document.querySelector('.empty').hidden = shown.length > 0;
 }
 function homeSelected() {
-  return byId('home').hasAttribute('aria-current');
+  return byId('brand-home').hasAttribute('aria-current');
 }
-byId('home').onclick = () => {
+byId('brand-home').onclick = () => {
   search.value = '';
   selectedFolder = null;
   document.querySelector('aside [aria-current]')?.removeAttribute('aria-current');
-  byId('home').setAttribute('aria-current', 'page');
+  byId('brand-home').setAttribute('aria-current', 'page');
   byId('title').textContent = '오늘 할 일';
   byId('empty-title').textContent = '오늘의 첫 할 일을 추가해 보세요';
   editor.hidden = true;
   document.title = '오늘의 목표 · MOMENTUM';
   renderTasks();
 };
-byId('quick-home').onclick = () => byId('home').click();
-byId('quick-list').onclick = () => menu.click();
-byId('quick-schedule').onclick = () => nav.querySelector('[data-view="Upcoming"]').click();
-byId('quick-theme').onclick = () => { toggleMenu(true); theme.focus(); };
 byId('home-filters').onclick = event => {
   const filter = event.target.closest('button');
   if (!filter) return;
@@ -453,7 +449,7 @@ byId('home-filters').onclick = event => {
   renderTasks();
 };
 renderFolders();
-byId('home').click();
+byId('brand-home').click();
 
 // 밤새 열린 화면과 절전 모드에서 돌아온 화면도 현지 날짜에 맞춘다.
 let dayTimer;

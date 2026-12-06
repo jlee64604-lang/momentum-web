@@ -14,7 +14,8 @@ button, select { font:inherit; color:inherit; min-height:44px; cursor:pointer }
 button { border:0; border-radius:9px }
 :focus-visible { outline:3px solid var(--button); outline-offset:2px }
 aside { background:var(--panel); border-right:1px solid var(--line); padding:32px 20px; display:flex; flex-direction:column; gap:36px }
-.brand { display:flex; align-items:center; gap:8px; font-size:18px; font-weight:650; letter-spacing:0; white-space:nowrap; color:var(--button) }
+.brand { display:flex; align-items:center; gap:8px; width:max-content; min-height:44px; padding:0; border:0; background:transparent; text-align:left; font-size:18px; font-weight:650; letter-spacing:0; white-space:nowrap; color:var(--button) }
+.brand:hover { background:transparent }
 .brand img { display:block; flex:none; width:34px; height:34px; border-radius:11px }
 nav { display:grid; gap:4px }
 nav button { background:transparent; text-align:left; padding:8px 14px; display:flex; align-items:center; gap:16px }
@@ -42,11 +43,10 @@ h1 { font:500 clamp(34px,4vw,48px)/1.1 Georgia,serif; margin:0 }
 h2 { margin:20px 0 6px; font-size:20px }
 .empty p,#status { color:var(--muted); font-size:14px }
 @media(max-width:599px) {
-  body { display:grid; grid-template-columns:minmax(0,1fr) }
-  body.menu-open { grid-template-columns:clamp(126px,32vw,160px) minmax(0,1fr) }
+  body { display:block }
   #menu { display:block }
   aside { display:none }
-  body.menu-open aside { display:flex; position:sticky; top:0; align-self:start; gap:16px; min-width:0; padding:12px 6px; overflow:auto }
+  body.menu-open aside { display:flex; position:absolute; z-index:3; inset:68px auto auto 0; width:min(290px,calc(100vw - 24px)); max-height:calc(100dvh - 68px); overflow:auto; padding:12px 20px; gap:10px; box-shadow:0 12px 22px #14251a55 }
 }
 @media(max-width:599px) {
   article { padding-top:20px }
@@ -121,9 +121,6 @@ button { min-width:44px; transition:background-color .16s ease,color .16s ease }
   article { padding-bottom:92px }
 }
 
-.home-link { text-align:left; padding:0 14px; background:transparent }
-.home-link[aria-current],.home-view #quick-home { background:var(--active); color:var(--ink); font-weight:700 }
-aside .home-link { margin-bottom:-24px }
 .home-view .banner { display:none }
 #dashboard { margin-top:0; background:transparent; border:0; padding:0 }
 #goal-title { line-height:1.3; font-family:inherit; font-weight:700; font-size:clamp(26px,3vw,40px) }
@@ -137,22 +134,23 @@ progress::-webkit-progress-bar { background:var(--active) }
 progress::-webkit-progress-value { background:var(--button) }
 progress::-moz-progress-bar { background:var(--button) }
 .home-view #title { line-height:1.4; font-family:inherit; font-size:22px; font-weight:700 }
-.mobile-links { display:none }
 @media(max-width:599px) {
-  .mobile-links { display:flex; position:fixed; z-index:2; bottom:0; left:0; right:0; padding:4px 8px max(4px,env(safe-area-inset-bottom)); background:var(--bg); border-top:1px solid var(--line) }
-  .mobile-links button { flex:1; background:transparent }
-  #add { bottom:calc(66px + env(safe-area-inset-bottom)) }
-  article { padding-bottom:140px }
-  body.menu-open aside { max-height:calc(100dvh - 130px - env(safe-area-inset-bottom)) }
+  #add { bottom:max(18px,env(safe-area-inset-bottom)) }
+  article { padding-bottom:92px }
+  body.menu-open aside { max-height:calc(100dvh - 68px - env(safe-area-inset-bottom)) }
+  #organize { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:4px 6px }
+  #organize>strong,#folders { grid-column:1/-1 }
+  #organize>#new-area { grid-column:1 }
+  #sidebar-projects { grid-column:2; margin:0; border:0 }
+  #sidebar-projects summary { min-height:44px; padding:0 4px; display:flex; align-items:center }
 }
 
 @media(min-width:600px) {
   body { grid-template-columns:clamp(208px,22vw,232px) minmax(0,1fr) }
   aside { position:sticky; top:0; align-self:start; height:100dvh; overflow:auto; gap:20px }
-  aside .home-link { margin-bottom:0 }
 }
 #sidebar nav button { gap:8px; border-radius:9px }
-#sidebar nav button[aria-current],.home-link[aria-current] { box-shadow:inset 3px 0 var(--button) }
+#sidebar nav button[aria-current] { box-shadow:inset 3px 0 var(--button) }
 nav [data-view=Today] span { color:#a17c30 }
 nav [data-view=Upcoming] span { color:#ae6554 }
 nav [data-view=Inbox] span { color:#51839e }
@@ -162,9 +160,6 @@ nav [data-view=Inbox] span { color:#51839e }
 #home-filters button[aria-pressed=true] { background:var(--active); color:var(--ink) }
 @media(max-width:599px) {
   body.menu-open aside { max-height:calc(100dvh - 60px - env(safe-area-inset-bottom)) }
-  .menu-open .brand { font-size:13px; gap:5px }
-  .menu-open .brand img { width:24px; height:24px; border-radius:8px }
-  .menu-open .home-link { margin:0 }
   .menu-open #sidebar nav button { padding:4px; gap:3px; font-size:13px }
   .menu-open .theme { display:grid; gap:4px }
   .menu-open article,.menu-open header { padding-left:8px; padding-right:8px }
