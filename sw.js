@@ -1,6 +1,6 @@
 // 앱 파일을 변경해 배포할 때 버전을 올린다. 새 버전은 기존 창을 닫은 뒤 적용된다.
 const prefix = 'momentum-shell:' + self.registration.scope + ':';
-const cacheName = prefix + '6d184926e3373d453286';
+const cacheName = prefix + 'b402a528485a92c03f32';
 const files = [
   'index.html', 'assets/css/style.css', 'assets/js/app.js', 'manifest.webmanifest',
   'assets/icons/momentum-180.png', 'assets/icons/momentum-192.png', 'assets/icons/momentum-512.png'
@@ -10,7 +10,8 @@ const entry = new URL('index.html', self.registration.scope).href;
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache =>
-    cache.addAll([...urls].map(url => new Request(url, {cache: 'reload'})))));
+    cache.addAll([...urls].map(url => new Request(url, {cache: 'reload'})))
+  ).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
