@@ -1,19 +1,23 @@
 const lists = [
-  ['Inbox', '▱', '떠오른 일을 적어보세요'],
-  ['Today', '☼', '오늘 실행할 일이 없습니다'],
-  ['Upcoming', '▦', '예정된 일이 없습니다'],
-  ['Anytime', '≡', '실행할 준비가 된 일이 없습니다'],
-  ['Someday', '☾', '보류 중인 일이 없습니다'],
-  ['Logbook', '✓', '완료한 일이 없습니다']
+  ['Inbox', '수집함', '▱', '떠오른 일을 적어보세요'],
+  ['Today', '오늘', '☼', '오늘 실행할 일이 없습니다'],
+  ['Upcoming', '예정', '▦', '예정된 일이 없습니다'],
+  ['Anytime', 'Anytime', '≡', '실행할 준비가 된 일이 없습니다'],
+  ['Someday', 'Someday', '☾', '보류 중인 일이 없습니다'],
+  ['Logbook', '완료 기록', '✓', '완료한 일이 없습니다']
 ];
 const search = document.querySelector('#search');
 const nav = document.querySelector('nav');
 const menu = document.querySelector('#menu');
-const narrow = matchMedia('(max-width:1023px)');
+const narrow = matchMedia('(max-width:599px)');
 function toggleMenu(open) {
   document.body.classList.toggle('menu-open', open);
   menu.setAttribute('aria-expanded', String(open));
-  if (open) document.querySelector('aside [aria-current]').focus();
+  if (open) {
+    const current = document.querySelector('aside [aria-current]');
+    const group = current.closest('details');
+    (group && !group.open ? group.querySelector('summary') : current).focus();
+  }
 }
 menu.onclick = () => toggleMenu(!document.body.classList.contains('menu-open'));
 document.addEventListener('keydown', event => {
@@ -23,27 +27,24 @@ document.addEventListener('keydown', event => {
   }
 });
 narrow.addEventListener('change', () => toggleMenu(false));
-for (const [name, icon, emptyText] of lists) {
+for (const [name, label, icon, emptyText] of lists) {
   const button = document.createElement('button');
   const symbol = document.createElement('span');
   symbol.setAttribute('aria-hidden', 'true');
   symbol.textContent = icon;
-  button.append(symbol, name);
+  button.append(symbol, label);
+  button.dataset.view = name;
   nav.append(button);
   button.onclick = () => {
     search.value = '';
     selectedFolder = null;
     document.querySelector('aside [aria-current]')?.removeAttribute('aria-current');
     button.setAttribute('aria-current', 'page');
-    document.querySelector('#title').textContent = name;
+    document.querySelector('#title').textContent = label;
     document.querySelector('#empty-title').textContent = emptyText;
     editor.hidden = true;
     renderTasks();
-    document.title = name + ' · MOMENTUM';
-    if (document.body.classList.contains('menu-open')) {
-      toggleMenu(false);
-      menu.focus();
-    }
+    document.title = label + ' · MOMENTUM';
   };
 }
 
@@ -199,19 +200,60 @@ function changeTasks(change) {
   return changeState(state => change(state.tasks));
 }
 
+// 영역을 먼저 고르면 그 영역에 속한 프로젝트만 선택할 수 있다.
+function showProjectChoices(areaId, projectId) {
+  const select = byId('task-project');
+  select.replaceChildren(new Option('선택 안 함', ''));
+  for (const project of projects.filter(item => item.areaId === (areaId || null))) {
+    select.add(new Option(project.name, project.id));
+  }
+  select.value = projectId || '';
+  const picker = byId('project-picker');
+  picker.open = false;
+  picker.hidden = select.options.length === 1;
+  const summary = picker.querySelector('summary');
+  const showSelection = () => {
+    summary.textContent = select.value ? '프로젝트 · ' + select.selectedOptions[0].textContent : '프로젝트 (선택)';
+  };
+  select.onchange = showSelection;
+  showSelection();
+}
+
 function openEditor(task) {
   editingId = task?.id ?? null;
   field.value = task?.title ?? '';
   byId('notes').value = task?.notes ?? '';
-  const owner = byId('owner');
-  owner.replaceChildren(new Option('무소속', ''));
-  for (const area of areas) owner.add(new Option('영역 · ' + area.name, 'area:' + area.id));
-  for (const project of projects) owner.add(new Option('프로젝트 · ' + project.name, 'project:' + project.id));
-  owner.value = task ? (task.projectId ? 'project:' + task.projectId : task.areaId ? 'area:' + task.areaId : '') : selectedFolder?.key ?? '';
+  const projectId = task ? task.projectId : selectedFolder?.kind === 'project' ? selectedFolder.id : null;
+  const areaId = projectId ? projects.find(project => project.id === projectId)?.areaId
+    : task ? task.areaId : selectedFolder?.kind === 'area' ? selectedFolder.id : null;
+  const options = byId('area-options');
+  options.replaceChildren();
+  for (const area of [{id:'', name:'미지정'}, ...areas]) {
+    const label = document.createElement('label');
+    const radio = document.createElement('input');
+    radio.type = 'radio';
+    radio.name = 'task-area';
+    radio.value = area.id;
+    radio.checked = area.id === (areaId || '');
+    radio.onchange = () => showProjectChoices(area.id);
+    label.append(radio, area.name);
+    options.append(label);
+  }
+  showProjectChoices(areaId, projectId);
   byId('step-rows').replaceChildren();
   for (const step of task?.checklist ?? []) addStep(step);
   bucketField.value = task?.bucket ?? 'inbox';
   startField.value = task?.startDate ?? '';
+  const view = currentList();
+  if (!task) {
+    if (homeSelected() || view === 'Today' || view === 'Upcoming') {
+      const date = new Date();
+      if (view === 'Upcoming') date.setDate(date.getDate() + 1);
+      startField.value = localDay(date);
+      bucketField.value = 'anytime';
+    } else if (view === 'Someday') bucketField.value = 'someday';
+    else if (view === 'Anytime' || selectedFolder) bucketField.value = 'anytime';
+  }
   dueField.value = task?.dueDate ?? '';
   dateLimits();
   field.setCustomValidity('');
@@ -220,7 +262,7 @@ function openEditor(task) {
   field.focus();
 }
 document.querySelector('#add').onclick = () => {
-  if (!selectedFolder || search.value.trim()) nav.firstElementChild.click();
+  if (search.value.trim()) nav.firstElementChild.click();
   openEditor();
 };
 document.querySelector('#cancel').onclick = () => {
@@ -239,10 +281,10 @@ editor.onsubmit = event => {
   const notes = byId('notes').value;
   const startDate = startField.value || null;
   const dueDate = dueField.value || null;
-  const owner = byId('owner').value;
-  const areaId = owner.startsWith('area:') ? owner.slice(5) : null;
-  const projectId = owner.startsWith('project:') ? owner.slice(8) : null;
-  const bucket = startDate || dueDate || (owner && bucketField.value === 'inbox') ? 'anytime' : bucketField.value;
+  const projectId = byId('task-project').value || null;
+  const chosenArea = editor.elements['task-area'].value || null;
+  const areaId = projectId ? null : chosenArea;
+  const bucket = startDate || dueDate || ((areaId || projectId) && bucketField.value === 'inbox') ? 'anytime' : bucketField.value;
   const checklist = [];
   for (const row of byId('step-rows').children) {
     const input = row.querySelector('input[type=text]');
@@ -257,21 +299,33 @@ editor.onsubmit = event => {
       task.updatedAt = now;
     } else {
       items.push({id:crypto.randomUUID(), title, notes, bucket,
-        areaId, projectId, startDate, dueDate, completedAt:null,
+        areaId, projectId, startDate, dueDate, completedAt:currentList() === 'Logbook' ? now : null,
         checklist, createdAt:now, updatedAt:now});
     }
   });
   if (!saved) return;
-  if (editingId !== null) document.querySelector('#cancel').click();
+  if (homeSelected() && editingId === null && byId('home-filters').querySelector('[data-filter="done"]').getAttribute('aria-pressed') === 'true') {
+    byId('home-filters').firstElementChild.click();
+  }
+  if (currentList() === 'Inbox' && (projectId || areaId)) {
+    const destination = projectId ? projects.find(item => item.id === projectId) : areas.find(item => item.id === areaId);
+    statusText.textContent = '“' + destination.name + '”에 저장했습니다.';
+  }
+  if (editingId !== null || homeSelected() || currentList() === 'Inbox') document.querySelector('#cancel').click();
   else openEditor();
 };
 
+function currentList() {
+  return nav.querySelector('[aria-current]')?.dataset.view;
+}
+
 function renderTasks() {
   const list = document.querySelector('#tasks');
-  const view = document.querySelector('#title').textContent;
+  const view = currentList();
   list.replaceChildren();
   const query = search.value.trim().toLocaleLowerCase();
   const searching = Boolean(query);
+  byId('add').textContent = !searching && view === 'Logbook' ? '＋ 완료 기록 추가' : '＋ 할 일 추가';
   byId('title').hidden = searching;
   byId('search-heading').hidden = !searching;
   byId('search-heading').parentElement.parentElement.setAttribute('aria-labelledby', searching ? 'search-heading' : 'title');
@@ -279,6 +333,10 @@ function renderTasks() {
   byId('empty-title').hidden = searching;
   byId('no-results').hidden = !searching;
   const today = localDay();
+  const home = homeSelected() && !searching;
+  byId('dashboard').hidden = !home;
+  document.body.classList.toggle('home-view', home);
+  const dueNow = task => [task.startDate, task.dueDate].some(date => date && date <= today);
   // 원본 작업 배열에서 화면에 해당하는 항목만 골라낸다.
   function nextDate(task) {
     return [task.startDate, task.dueDate].filter(date => date > today).sort()[0];
@@ -290,11 +348,14 @@ function renderTasks() {
     if (selectedFolder?.kind === 'project') return task.projectId === selectedFolder.id;
     if (selectedFolder?.kind === 'area') return task.areaId === selectedFolder.id ||
       projects.some(project => project.id === task.projectId && project.areaId === selectedFolder.id);
+    // 오늘 끝낸 일은 홈에 남아 완료를 취소할 수 있다.
+    if (home && task.completedAt) return localDay(new Date(task.completedAt)) === today;
+    if (home) return task.bucket !== 'someday' && dueNow(task);
     if (task.completedAt) return view === 'Logbook';
     if (task.bucket === 'someday') return view === 'Someday';
     switch (view) {
       case 'Inbox': return task.bucket === 'inbox';
-      case 'Today': return [task.startDate, task.dueDate].some(date => date && date <= today);
+      case 'Today': return dueNow(task);
       case 'Upcoming': return Boolean(nextDate(task));
       case 'Anytime': return task.bucket === 'anytime' && !task.startDate;
       default: return false;
@@ -313,7 +374,25 @@ function renderTasks() {
     rate.style.setProperty('--rate', percent + '%');
     rate.setAttribute('aria-label', '프로젝트 달성률 ' + percent + '%');
   }
-  for (const task of visible) {
+  if (home) {
+    const done = visible.filter(task => task.completedAt).length;
+    const percent = visible.length ? Math.round(100 * done / visible.length) : 0;
+    byId('goal-total').textContent = visible.length;
+    byId('goal-done').textContent = done;
+    byId('goal-left').textContent = visible.length - done;
+    byId('goal-percent').textContent = percent + '%';
+    byId('goal-meter').value = percent;
+  }
+  byId('home-filters').hidden = !home;
+  const filter = byId('home-filters').querySelector('[aria-pressed="true"]').dataset.filter;
+  const shown = home && filter !== 'all'
+    ? visible.filter(task => Boolean(task.completedAt) === (filter === 'done'))
+    : visible;
+  if (home) {
+    byId('empty-title').textContent = visible.length ? '표시할 할 일이 없습니다' : '오늘의 첫 할 일을 추가해 보세요';
+    byId('goal-summary').textContent = visible.length + '개의 목표 중 ' + byId('goal-done').textContent + '개를 완료했어요.';
+  }
+  for (const task of shown) {
     const row = document.querySelector('#row').content.firstElementChild.cloneNode(true);
     row.querySelector('.task-name').textContent = task.title;
     const dates = [];
@@ -347,10 +426,34 @@ function renderTasks() {
     };
     list.append(row);
   }
-  document.querySelector('.empty').hidden = visible.length > 0;
+  document.querySelector('.empty').hidden = shown.length > 0;
 }
+function homeSelected() {
+  return byId('home').hasAttribute('aria-current');
+}
+byId('home').onclick = () => {
+  search.value = '';
+  selectedFolder = null;
+  document.querySelector('aside [aria-current]')?.removeAttribute('aria-current');
+  byId('home').setAttribute('aria-current', 'page');
+  byId('title').textContent = '오늘 할 일';
+  byId('empty-title').textContent = '오늘의 첫 할 일을 추가해 보세요';
+  editor.hidden = true;
+  document.title = '오늘의 목표 · MOMENTUM';
+  renderTasks();
+};
+byId('quick-home').onclick = () => byId('home').click();
+byId('quick-list').onclick = () => menu.click();
+byId('quick-schedule').onclick = () => nav.querySelector('[data-view="Upcoming"]').click();
+byId('quick-theme').onclick = () => { toggleMenu(true); theme.focus(); };
+byId('home-filters').onclick = event => {
+  const filter = event.target.closest('button');
+  if (!filter) return;
+  for (const button of filter.parentElement.children) button.setAttribute('aria-pressed', String(button === filter));
+  renderTasks();
+};
 renderFolders();
-nav.firstElementChild.click();
+byId('home').click();
 
 // 밤새 열린 화면과 절전 모드에서 돌아온 화면도 현지 날짜에 맞춘다.
 let dayTimer;
@@ -393,7 +496,9 @@ byId('new-step').onclick = () => addStep().focus();
 
 function renderFolders() {
   const folders = byId('folders');
+  const projectNav = byId('projects-nav');
   folders.replaceChildren();
+  projectNav.replaceChildren();
   function addLink(kind, item) {
     const button = document.createElement('button');
     const key = kind + ':' + item.id;
@@ -410,19 +515,19 @@ function renderFolders() {
       document.title = item.name + ' · MOMENTUM';
       byId('empty-title').textContent = '등록된 할 일이 없습니다';
       editor.hidden = true;
-      if (document.body.classList.contains('menu-open')) {
-        toggleMenu(false);
-        menu.focus();
-      }
       renderTasks();
     };
-    folders.append(button);
+    (kind === 'area' ? folders : projectNav).append(button);
   }
   for (const area of areas) {
     addLink('area', area);
-    for (const project of projects.filter(item => item.areaId === area.id)) addLink('project', project);
+
   }
-  for (const project of projects.filter(item => !item.areaId)) addLink('project', project);
+  for (const project of projects) {
+    const area = areas.find(item => item.id === project.areaId);
+    addLink('project', project);
+    if (area) projectNav.lastElementChild.append(Object.assign(document.createElement('small'), {textContent:area.name}));
+  }
 }
 
 function editFolder(kind, item) {
@@ -454,7 +559,8 @@ function editFolder(kind, item) {
     });
     if (saved) {
       dialog.close();
-      const links = [...byId('folders').children];
+      if (isProject) byId('sidebar-projects').open = true;
+      const links = [...byId(isProject ? 'projects-nav' : 'folders').children];
       links.find(button => button.dataset.key === kind + ':' + id)?.click();
     } else byId('folder-error').textContent = statusText.textContent;
   };

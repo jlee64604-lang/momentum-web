@@ -14,8 +14,8 @@ button, select { font:inherit; color:inherit; min-height:44px; cursor:pointer }
 button { border:0; border-radius:9px }
 :focus-visible { outline:3px solid var(--button); outline-offset:2px }
 aside { background:var(--panel); border-right:1px solid var(--line); padding:32px 20px; display:flex; flex-direction:column; gap:36px }
-.brand { display:flex; align-items:center; gap:10px; color:var(--button); font-size:18px; font-weight:750; letter-spacing:.08em; white-space:nowrap }
-.brand img { display:block; width:36px; height:36px; flex:none; border-radius:9px }
+.brand { display:flex; align-items:center; gap:8px; font-size:18px; font-weight:650; letter-spacing:0; white-space:nowrap; color:var(--button) }
+.brand img { display:block; flex:none; width:34px; height:34px; border-radius:11px }
 nav { display:grid; gap:4px }
 nav button { background:transparent; text-align:left; padding:8px 14px; display:flex; align-items:center; gap:16px }
 nav button span { width:22px; text-align:center; font:24px/1 Georgia,serif; color:var(--muted) }
@@ -41,11 +41,12 @@ h1 { font:500 clamp(34px,4vw,48px)/1.1 Georgia,serif; margin:0 }
 .tray { margin:auto; width:54px; color:var(--button); border:2px solid currentColor; border-top:0; border-radius:4px 4px 14px 14px; font-size:32px }
 h2 { margin:20px 0 6px; font-size:20px }
 .empty p,#status { color:var(--muted); font-size:14px }
-@media(max-width:1023px) {
-  body { display:block }
+@media(max-width:599px) {
+  body { display:grid; grid-template-columns:minmax(0,1fr) }
+  body.menu-open { grid-template-columns:clamp(126px,32vw,160px) minmax(0,1fr) }
   #menu { display:block }
   aside { display:none }
-  body.menu-open aside { display:flex; position:absolute; z-index:2; inset:68px auto auto 0; width:min(290px,100%); box-shadow:0 12px 22px #14251a24; gap:18px }
+  body.menu-open aside { display:flex; position:sticky; top:0; align-self:start; gap:16px; min-width:0; padding:12px 6px; overflow:auto }
 }
 @media(max-width:599px) {
   article { padding-top:20px }
@@ -76,7 +77,8 @@ li:has(input:checked) .task-name { text-decoration:line-through; color:var(--mut
 #organize strong { color:var(--muted); font-size:14px }
 #folders { margin:8px 0 }
 #folders button { display:block; overflow-wrap:anywhere }
-#folders .project { padding-left:34px; font-size:14px }
+#projects-nav button { display:block; overflow-wrap:anywhere }
+#projects-nav small { display:block; color:var(--muted) }
 #organize>button,#folder-tools button,dialog button { background:var(--panel); color:var(--ink); padding:0 10px }
 #folder-tools { margin-top:12px }
 #rate:not([hidden]) { display:inline-grid; place-items:center; width:56px; height:56px; margin-right:12px; border-radius:50%; font-weight:bold; font-size:14px; background:radial-gradient(closest-side,var(--bg) 76%,transparent 78%),conic-gradient(var(--button) var(--rate),var(--line) 0) }
@@ -90,7 +92,7 @@ dialog input,#steps input[type=text] { min-height:44px; min-width:0; padding:8px
 #step-rows>div { display:flex; align-items:center; gap:6px; margin-bottom:6px }
 #step-rows input[type=text] { flex:1 }
 .schedule-fields select { display:block; width:100% }
-@media(max-width:1023px) { body.menu-open aside { max-height:calc(100dvh - 68px); overflow:auto } }
+@media(max-width:599px) { body.menu-open aside { max-height:calc(100dvh - 68px); overflow:auto } }
 
 main { background:var(--canvas); min-width:0 }
 header { background:var(--bg) }
@@ -118,3 +120,73 @@ button { min-width:44px; transition:background-color .16s ease,color .16s ease }
   #add { position:fixed; z-index:1; right:max(18px,env(safe-area-inset-right)); bottom:max(18px,env(safe-area-inset-bottom)); border-radius:28px; min-height:52px; padding:0 20px; box-shadow:0 4px 16px #20302533 }
   article { padding-bottom:92px }
 }
+
+.home-link { text-align:left; padding:0 14px; background:transparent }
+.home-link[aria-current],.home-view #quick-home { background:var(--active); color:var(--ink); font-weight:700 }
+aside .home-link { margin-bottom:-24px }
+.home-view .banner { display:none }
+#dashboard { margin-top:0; background:transparent; border:0; padding:0 }
+#goal-title { line-height:1.3; font-family:inherit; font-weight:700; font-size:clamp(26px,3vw,40px) }
+.metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(8px,2vw,20px); margin:20px 0 12px }
+.metrics>div,.goal-progress { background:var(--bg); border:1px solid var(--line); border-radius:14px; padding:clamp(12px,2vw,24px) }
+.metrics dt,.goal-progress label { color:var(--muted); font-size:14px }
+.metrics dd { margin:4px 0 0; font-weight:700; font-size:clamp(26px,3vw,38px); color:var(--button); line-height:1.2 }
+.goal-progress { display:grid; grid-template-columns:1fr auto; gap:8px }
+.goal-progress progress { grid-column:1/-1; width:100%; height:10px; appearance:none; border:0; border-radius:8px; overflow:hidden; background:var(--active); color:var(--button) }
+progress::-webkit-progress-bar { background:var(--active) }
+progress::-webkit-progress-value { background:var(--button) }
+progress::-moz-progress-bar { background:var(--button) }
+.home-view #title { line-height:1.4; font-family:inherit; font-size:22px; font-weight:700 }
+.mobile-links { display:none }
+@media(max-width:599px) {
+  .mobile-links { display:flex; position:fixed; z-index:2; bottom:0; left:0; right:0; padding:4px 8px max(4px,env(safe-area-inset-bottom)); background:var(--bg); border-top:1px solid var(--line) }
+  .mobile-links button { flex:1; background:transparent }
+  #add { bottom:calc(66px + env(safe-area-inset-bottom)) }
+  article { padding-bottom:140px }
+  body.menu-open aside { max-height:calc(100dvh - 130px - env(safe-area-inset-bottom)) }
+}
+
+@media(min-width:600px) {
+  body { grid-template-columns:clamp(208px,22vw,232px) minmax(0,1fr) }
+  aside { position:sticky; top:0; align-self:start; height:100dvh; overflow:auto; gap:20px }
+  aside .home-link { margin-bottom:0 }
+}
+#sidebar nav button { gap:8px; border-radius:9px }
+#sidebar nav button[aria-current],.home-link[aria-current] { box-shadow:inset 3px 0 var(--button) }
+nav [data-view=Today] span { color:#a17c30 }
+nav [data-view=Upcoming] span { color:#ae6554 }
+nav [data-view=Inbox] span { color:#51839e }
+#goal-summary { grid-column:1/-1; color:var(--muted) }
+#home-filters:not([hidden]) { display:flex; gap:4px; margin:12px 0 }
+#home-filters button { background:transparent; color:var(--muted); padding:0 12px }
+#home-filters button[aria-pressed=true] { background:var(--active); color:var(--ink) }
+@media(max-width:599px) {
+  body.menu-open aside { max-height:calc(100dvh - 60px - env(safe-area-inset-bottom)) }
+  .menu-open .brand { font-size:13px; gap:5px }
+  .menu-open .brand img { width:24px; height:24px; border-radius:8px }
+  .menu-open .home-link { margin:0 }
+  .menu-open #sidebar nav button { padding:4px; gap:3px; font-size:13px }
+  .menu-open .theme { display:grid; gap:4px }
+  .menu-open article,.menu-open header { padding-left:8px; padding-right:8px }
+  .menu-open .metrics { gap:4px }
+  .menu-open .metrics>div { padding:8px 4px }
+  .menu-open .heading,.menu-open #tasks li { flex-wrap:wrap }
+  .menu-open .schedule-fields { grid-template-columns:minmax(0,1fr) }
+  .menu-open #task-title { width:100%; min-width:0 }
+  .menu-open .search-box { padding:0 4px; gap:4px }
+  .menu-open #clear-search { padding:0 }
+}
+
+#area-picker { flex-basis:100%; min-width:0; margin:0; padding:0; border:0 }
+#area-picker legend { font-size:14px; color:var(--muted) }
+#area-options { display:flex; flex-wrap:wrap; gap:6px }
+#area-options label { display:inline-flex; align-items:center; flex-basis:auto; min-height:44px; padding:0 12px; border-radius:10px; background:var(--panel); cursor:pointer; overflow-wrap:anywhere }
+#area-options label:has(:checked) { background:var(--button); color:var(--label) }
+#area-options input { width:1px; height:1px; position:absolute; clip-path:inset(50%) }
+#area-options label:focus-within { outline:2px solid var(--button); outline-offset:2px }
+#project-picker select { display:block; max-width:100% }
+
+#sidebar-projects { margin-top:10px; border-top:1px solid var(--line) }
+#sidebar-projects summary,#project-picker summary { cursor:pointer; min-height:44px; padding:10px 4px; overflow-wrap:anywhere }
+#project-picker { flex-basis:100%; min-width:0 }
+#new-project { background:var(--panel); color:var(--ink) }
