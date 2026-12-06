@@ -14,8 +14,8 @@ button, select { font:inherit; color:inherit; min-height:44px; cursor:pointer }
 button { border:0; border-radius:9px }
 :focus-visible { outline:3px solid var(--button); outline-offset:2px }
 aside { background:var(--panel); border-right:1px solid var(--line); padding:32px 20px; display:flex; flex-direction:column; gap:36px }
-.brand { display:flex; align-items:center; gap:10px; font-size:18px; font-weight:750; letter-spacing:.08em }
-.brand i { display:grid; place-items:center; width:32px; height:32px; background:var(--button); color:var(--label); border-radius:8px; font:italic bold 24px Georgia,serif }
+.brand { display:flex; align-items:center; gap:10px; color:var(--button); font-size:18px; font-weight:750; letter-spacing:.08em; white-space:nowrap }
+.brand img { display:block; width:36px; height:36px; flex:none; border-radius:9px }
 nav { display:grid; gap:4px }
 nav button { background:transparent; text-align:left; padding:8px 14px; display:flex; align-items:center; gap:16px }
 nav button span { width:22px; text-align:center; font:24px/1 Georgia,serif; color:var(--muted) }
