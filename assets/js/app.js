@@ -233,7 +233,7 @@ function draftSnapshot() {
   ]));
 }
 
-function openEditor(task) {
+function openEditor(task, defaults = {}) {
   editingId = task?.id ?? null;
   field.value = task?.title ?? '';
   byId('notes').value = task?.notes ?? '';
@@ -268,6 +268,10 @@ function openEditor(task) {
     } else if (view === 'Someday') bucketField.value = 'someday';
     else if (view === 'Anytime' || selectedFolder) bucketField.value = 'anytime';
   }
+  if (!task && defaults.startDate) {
+    startField.value = defaults.startDate;
+    bucketField.value = 'anytime';
+  }
   dueField.value = task?.dueDate ?? '';
   dateLimits();
   field.setCustomValidity('');
@@ -276,6 +280,127 @@ function openEditor(task) {
   editor.hidden = false;
   field.focus();
 }
+
+// 날짜에 등록된 작업을 달력에서 확인하고, 기존 할 일 입력 화면으로 연결한다.
+const calendarDialog = byId('calendar-dialog');
+const calendarTrigger = byId('calendar-trigger');
+const calendarMonthLabel = byId('calendar-month');
+const calendarDays = byId('calendar-days');
+const calendarAgenda = byId('calendar-agenda-list');
+const selectedDateHeading = byId('calendar-selected-date');
+const calendarMonthText = new Intl.DateTimeFormat('ko-KR', {year:'numeric', month:'long'});
+const fullDateText = new Intl.DateTimeFormat('ko-KR', {year:'numeric', month:'long', day:'numeric', weekday:'long'});
+let selectedCalendarDate = localDay();
+let calendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+let creatingFromCalendar = false;
+
+function dayKey(year, month, day) {
+  return [year, String(month + 1).padStart(2, '0'), String(day).padStart(2, '0')].join('-');
+}
+
+function tasksOnDate(dateKey) {
+  return tasks.filter(task => task.startDate === dateKey || task.dueDate === dateKey);
+}
+
+function renderCalendar() {
+  const year = calendarMonth.getFullYear();
+  const month = calendarMonth.getMonth();
+  calendarMonthLabel.textContent = calendarMonthText.format(calendarMonth);
+  calendarDays.replaceChildren();
+  const leading = new Date(year, month, 1).getDay();
+  const count = new Date(year, month + 1, 0).getDate();
+  const today = localDay();
+  for (let index = 0; index < leading; index++) {
+    const blank = document.createElement('span');
+    blank.setAttribute('aria-hidden', 'true');
+    calendarDays.append(blank);
+  }
+  for (let day = 1; day <= count; day++) {
+    const dateKey = dayKey(year, month, day);
+    const dayTasks = tasksOnDate(dateKey);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'calendar-day';
+    button.setAttribute('role', 'gridcell');
+    button.setAttribute('aria-pressed', String(dateKey === selectedCalendarDate));
+    button.setAttribute('aria-label', `${day}일${dayTasks.length ? `, 할 일 ${dayTasks.length}개` : ''}${dateKey === today ? ', 오늘' : ''}`);
+    if (dateKey === selectedCalendarDate) button.classList.add('is-selected');
+    if (dateKey === today) button.classList.add('is-today');
+    const number = document.createElement('span');
+    number.textContent = String(day);
+    button.append(number);
+    if (dayTasks.length) {
+      const marker = document.createElement('span');
+      marker.className = 'calendar-marker';
+      marker.setAttribute('aria-hidden', 'true');
+      button.append(marker);
+    }
+    button.onclick = () => {
+      selectedCalendarDate = dateKey;
+      renderCalendar();
+      calendarDays.querySelector('.is-selected')?.focus();
+    };
+    calendarDays.append(button);
+  }
+
+  const [selectedYear, selectedMonth, selectedDay] = selectedCalendarDate.split('-').map(Number);
+  selectedDateHeading.textContent = fullDateText.format(new Date(selectedYear, selectedMonth - 1, selectedDay));
+  calendarAgenda.replaceChildren();
+  const selectedTasks = tasksOnDate(selectedCalendarDate);
+  for (const task of selectedTasks) {
+    const row = document.createElement('li');
+    const title = document.createElement('span');
+    title.className = 'calendar-task-title';
+    title.textContent = task.title;
+    if (task.completedAt) title.classList.add('is-complete');
+    const dates = [];
+    if (task.startDate === selectedCalendarDate) dates.push('실행 예정');
+    if (task.dueDate === selectedCalendarDate) dates.push('마감');
+    const detail = document.createElement('small');
+    detail.textContent = [...dates, ...(task.completedAt ? ['완료'] : [])].join(' · ');
+    row.append(title, detail);
+    calendarAgenda.append(row);
+  }
+  byId('calendar-empty').hidden = selectedTasks.length > 0;
+}
+
+function openCalendar(dateKey = localDay()) {
+  selectedCalendarDate = dateKey;
+  const [year, month] = dateKey.split('-').map(Number);
+  calendarMonth = new Date(year, month - 1, 1);
+  renderCalendar();
+  if (!calendarDialog.open) calendarDialog.showModal();
+  calendarTrigger.setAttribute('aria-expanded', 'true');
+}
+
+calendarTrigger.onclick = () => openCalendar();
+calendarDialog.addEventListener('close', () => {
+  calendarTrigger.setAttribute('aria-expanded', String(calendarDialog.open));
+});
+calendarDialog.addEventListener('cancel', () => { creatingFromCalendar = false; });
+calendarDialog.addEventListener('close', () => {
+  if (!creatingFromCalendar && !calendarDialog.open) calendarTrigger.focus();
+});
+byId('calendar-close').onclick = () => calendarDialog.close();
+byId('calendar-prev').onclick = () => {
+  calendarMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() - 1, 1);
+  selectedCalendarDate = dayKey(calendarMonth.getFullYear(), calendarMonth.getMonth(), 1);
+  renderCalendar();
+  calendarDays.querySelector('.is-selected')?.focus();
+};
+byId('calendar-next').onclick = () => {
+  calendarMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 1);
+  selectedCalendarDate = dayKey(calendarMonth.getFullYear(), calendarMonth.getMonth(), 1);
+  renderCalendar();
+  calendarDays.querySelector('.is-selected')?.focus();
+};
+byId('calendar-add-task').onclick = () => {
+  creatingFromCalendar = true;
+  calendarDialog.close();
+  openEditor(null, {startDate:selectedCalendarDate});
+  editor.scrollIntoView({block:'center', behavior:'smooth'});
+};
+
 document.querySelector('#add').onclick = () => {
   if (!editor.hidden && draftSnapshot() !== initialDraft &&
       !confirm('저장하지 않은 작성 내용을 버리고 새 할 일을 작성할까요?')) {
@@ -286,8 +411,12 @@ document.querySelector('#add').onclick = () => {
   openEditor();
 };
 document.querySelector('#cancel').onclick = () => {
+  const returnToCalendar = creatingFromCalendar;
+  const returnDate = selectedCalendarDate;
+  creatingFromCalendar = false;
   editor.hidden = true;
-  document.querySelector('#add').focus();
+  if (returnToCalendar) openCalendar(returnDate);
+  else document.querySelector('#add').focus();
 };
 field.oninput = () => field.setCustomValidity('');
 editor.onsubmit = event => {
@@ -319,7 +448,7 @@ editor.onsubmit = event => {
       task.updatedAt = now;
     } else {
       items.push({id:crypto.randomUUID(), title, notes, bucket,
-        areaId, projectId, startDate, dueDate, completedAt:currentList() === 'Logbook' ? now : null,
+        areaId, projectId, startDate, dueDate, completedAt:currentList() === 'Logbook' && !creatingFromCalendar ? now : null,
         checklist, createdAt:now, updatedAt:now});
     }
   });
@@ -331,7 +460,12 @@ editor.onsubmit = event => {
     const destination = projectId ? projects.find(item => item.id === projectId) : areas.find(item => item.id === areaId);
     statusText.textContent = '“' + destination.name + '”에 저장했습니다.';
   }
-  if (editingId !== null || homeSelected() || currentList() === 'Inbox') document.querySelector('#cancel').click();
+  if (creatingFromCalendar && editingId === null) {
+    const returnDate = selectedCalendarDate;
+    creatingFromCalendar = false;
+    editor.hidden = true;
+    openCalendar(returnDate);
+  } else if (editingId !== null || homeSelected() || currentList() === 'Inbox') document.querySelector('#cancel').click();
   else openEditor();
 };
 
@@ -475,8 +609,9 @@ byId('brand-home').click();
 let dayTimer;
 function refreshDay() {
   const now = new Date();
-  document.querySelector('time').textContent = headerDate.format(now);
+  calendarTrigger.textContent = headerDate.format(now) + ' ▾';
   renderTasks();
+  if (calendarDialog.open) renderCalendar();
   const tomorrow = new Date(now);
   tomorrow.setHours(24, 0, 0, 0);
   clearTimeout(dayTimer);

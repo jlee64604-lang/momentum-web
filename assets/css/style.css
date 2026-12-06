@@ -26,6 +26,7 @@ nav button[aria-current] { font-weight:700 }
 select { background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:0 6px }
 header { display:flex; align-items:center; gap:14px; min-height:68px; padding:8px clamp(16px,4vw,64px); border-bottom:1px solid var(--line); color:var(--muted); font-size:14px }
 time { margin-left:auto }
+#calendar-trigger { margin-left:auto; padding:0 8px; background:transparent; color:var(--button); white-space:nowrap; font-size:14px }
 #menu { display:none; background:var(--panel) }
 article { max-width:1120px; padding:36px clamp(16px,4vw,64px); margin:auto }
 .banner { isolation:isolate; overflow:hidden; position:relative; background:#e2ebda; color:#314d39; border-radius:16px; padding:28px 36px }
@@ -115,7 +116,10 @@ button { min-width:44px; transition:background-color .16s ease,color .16s ease }
 }
 @media(prefers-reduced-motion:reduce) { button { transition:none } }
 @media(max-width:599px) {
-  header time { display:none }
+  header { flex-wrap:wrap; min-height:0; padding-top:8px; padding-bottom:8px }
+  #calendar-trigger { order:3; flex-basis:100%; margin:0; min-height:34px; padding:0 2px; text-align:left }
+  .search-box { flex:1 }
+  #calendar-dialog { width:calc(100vw - 24px); max-height:calc(100dvh - 24px); padding:16px }
   #menu { white-space:nowrap }
   #add { position:fixed; z-index:1; right:max(18px,env(safe-area-inset-right)); bottom:max(18px,env(safe-area-inset-bottom)); border-radius:28px; min-height:52px; padding:0 20px; box-shadow:0 4px 16px #20302533 }
   article { padding-bottom:92px }
@@ -180,6 +184,31 @@ nav [data-view=Inbox] span { color:#51839e }
 #area-options input { width:1px; height:1px; position:absolute; clip-path:inset(50%) }
 #area-options label:focus-within { outline:2px solid var(--button); outline-offset:2px }
 #project-picker select { display:block; max-width:100% }
+#calendar-dialog { width:min(410px,calc(100vw - 32px)); max-height:min(720px,calc(100dvh - 32px)); overflow:auto; padding:20px; box-shadow:0 18px 48px #14251a33 }
+.calendar-head { display:grid; grid-template-columns:44px 1fr 44px; align-items:center; text-align:center }
+.calendar-head h2 { margin:0; font-size:18px }
+.calendar-head button { background:transparent; font-size:26px }
+.calendar-weekdays,.calendar-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; text-align:center }
+.calendar-weekdays { margin-top:12px; color:var(--muted); font-size:13px }
+.calendar-weekdays span { padding:6px 0 }
+.calendar-days { margin-top:4px }
+.calendar-days>span,.calendar-day { min-width:0; height:44px }
+.calendar-day { position:relative; display:grid; place-items:center; padding:0; background:transparent }
+.calendar-day:hover { background:var(--panel) }
+.calendar-day.is-today { outline:1px solid var(--button); outline-offset:-2px }
+.calendar-day.is-selected { background:var(--button); color:var(--label); font-weight:700 }
+.calendar-marker { position:absolute; bottom:4px; left:50%; width:5px; height:5px; border-radius:50%; background:var(--button); transform:translateX(-50%) }
+.calendar-day.is-selected .calendar-marker { background:var(--label) }
+.calendar-agenda { margin-top:14px; padding-top:12px; border-top:1px solid var(--line) }
+.calendar-agenda h3 { margin:0 0 6px; font-size:15px }
+#calendar-agenda-list { max-height:150px; overflow:auto; margin:0; padding:0; list-style:none }
+#calendar-agenda-list li { display:flex; flex-direction:column; gap:1px; padding:8px 0; border-bottom:1px solid var(--line) }
+.calendar-task-title { overflow-wrap:anywhere }
+.calendar-task-title.is-complete { color:var(--muted); text-decoration:line-through }
+#calendar-agenda-list small,#calendar-empty { color:var(--muted); font-size:13px }
+#calendar-empty { margin:8px 0 }
+#calendar-add-task { width:100%; margin-top:10px; background:var(--panel); color:var(--ink) }
+.calendar-close { display:block; margin:8px auto 0; padding:0 16px; background:transparent; color:var(--muted) }
 
 #sidebar-projects { margin-top:10px; border-top:1px solid var(--line) }
 #sidebar-projects summary,#project-picker summary { cursor:pointer; min-height:44px; padding:10px 4px; overflow-wrap:anywhere }
