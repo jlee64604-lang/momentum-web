@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#39765E">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="MOMENTUM">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/momentum-180.png">
+  <link rel="icon" href="./assets/icons/momentum-192.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <title>Inbox · MOMENTUM</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/app.js" defer></script>
+</head>
+<body>
+  <aside id="sidebar" aria-label="작업 공간 탐색">
+    <div class="brand"><i aria-hidden="true">Ⅲ</i> MOMENTUM</div>
+    <nav aria-label="작업 목록"></nav>
+    <section id="organize"><strong>영역 및 프로젝트</strong>
+      <nav id="folders" aria-label="영역 및 프로젝트"></nav>
+      <button id="new-area">＋ 영역</button> <button id="new-project">＋ 프로젝트</button>
+    </section>
+
+    <label class="theme">화면 테마
+      <select id="theme"><option value="system">시스템 설정</option><option value="light">라이트</option><option value="dark">다크</option></select>
+    </label>
+  </aside>
+    <dialog id="folder-dialog" aria-labelledby="folder-heading"><form id="folder-form">
+      <h2 id="folder-heading"></h2><label>이름<input id="folder-name" required></label>
+      <label id="parent-label">소속 영역<select id="parent"></select></label>
+      <p id="folder-error" role="status"></p><button>저장</button> <button type="button" id="dismiss">취소</button>
+    </form></dialog>
+  <main>
+    <header><button id="menu" aria-expanded="false" aria-controls="sidebar">☰ 메뉴</button><div class="search-box" role="search"><span class="lens" aria-hidden="true"></span><input id="search" type="search" aria-label="전체 할 일 검색" placeholder="전체 할 일 검색" aria-keyshortcuts="Control+k Meta+k"><button id="clear-search" aria-label="검색 지우기" hidden>×</button></div><time></time></header>
+    <article>
+      <div class="banner"><span class="land rear"></span><span class="land near"></span><div class="sun"></div><p lang="en">Make every<br><em>day count.</em></p></div>
+      <section aria-labelledby="title">
+        <div class="heading"><h1 id="title">Inbox</h1><h1 id="search-heading" hidden>검색 결과</h1><button id="add">＋ 할 일 추가</button></div>
+        <div id="folder-tools" hidden><span id="rate" hidden></span><button id="rename">편집</button> <button id="delete-folder">삭제</button></div>
+        <form id="editor" hidden>
+          <label for="task-title">할 일 제목</label>
+          <input id="task-title" required autocomplete="off">
+          <label for="notes">메모</label>
+          <textarea id="notes" rows="2"></textarea>
+          <div class="schedule-fields">
+            <label>소속<select id="owner"></select></label>
+            <label>분류<select id="bucket"><option value="inbox">Inbox</option><option value="anytime">정리됨</option><option value="someday">Someday</option></select></label>
+            <label>실행 예정일<input id="start-date" type="date"></label>
+            <label>마감일<input id="due-date" type="date"></label>
+          </div>
+          <fieldset id="steps"><legend>체크리스트</legend><div id="step-rows"></div><button type="button" id="new-step">＋ 항목</button></fieldset>
+          <button id="save">등록</button><button type="button" id="cancel">닫기</button>
+        </form>
+        <p id="matches" role="status" hidden></p>
+        <ul id="tasks" aria-label="할 일"></ul>
+        <template id="row"><li><label class="check"><input type="checkbox"></label><div class="task-detail"><span class="task-name"></span><small class="dates"></small></div><button class="edit">수정</button><button class="remove">삭제</button></li></template>
+        <div class="empty"><div class="tray" aria-hidden="true">↓</div><h2 id="empty-title"></h2><p id="no-results" hidden>다른 검색어로 찾아보세요.</p></div>
+      </section>
+      <p id="status" role="status"></p>
+    </article>
+  </main>
+</body>
+</html>
