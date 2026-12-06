@@ -4,7 +4,7 @@ const lists = [
   ['Upcoming', '예정', '▦', '예정된 일이 없습니다'],
   ['Anytime', 'Anytime', '≡', '실행할 준비가 된 일이 없습니다'],
   ['Someday', 'Someday', '☾', '보류 중인 일이 없습니다'],
-  ['Logbook', '완료 기록', '✓', '완료한 일이 없습니다']
+  ['Logbook', 'Logbox', '✓', '완료한 일이 없습니다']
 ];
 const search = document.querySelector('#search');
 const nav = document.querySelector('nav');
