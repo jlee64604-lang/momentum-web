@@ -769,6 +769,38 @@ document.addEventListener('keydown', event => {
   }
 });
 
+// AI 초안은 앱의 기존 저장 규칙과 영역 ID를 거쳐서만 할 일로 저장한다.
+window.MomentumAI = Object.freeze({
+  getContext() {
+    return {today:localDay(), areas:areas.map(({id, name}) => ({id, name}))};
+  },
+  addTasks(proposals) {
+    if (!Array.isArray(proposals) || proposals.length < 1 || proposals.length > 8) {
+      return {ok:false, message:'추가할 할 일을 확인해 주세요.'};
+    }
+    const now = new Date().toISOString();
+    const normalized = [];
+    for (const proposal of proposals) {
+      const title = typeof proposal?.title === 'string' ? proposal.title.trim() : '';
+      const area = areas.find(item => item.name === proposal?.areaName);
+      const startDate = proposal?.startDate || null;
+      const dueDate = proposal?.dueDate || null;
+      const notes = typeof proposal?.notes === 'string' ? proposal.notes.trim().slice(0, 500) : '';
+      if (!title || title.length > 160 || !validDay(startDate) || !validDay(dueDate)
+          || (startDate && dueDate && startDate > dueDate)) {
+        return {ok:false, message:'초안의 제목이나 날짜를 확인해 주세요.'};
+      }
+      const areaId = area?.id ?? null;
+      normalized.push({id:crypto.randomUUID(), title, notes,
+        bucket:startDate || dueDate || areaId ? 'anytime' : 'inbox',
+        areaId, projectId:null, startDate, dueDate, completedAt:null,
+        checklist:[], createdAt:now, updatedAt:now});
+    }
+    const saved = changeTasks(items => items.push(...normalized));
+    return saved ? {ok:true, count:normalized.length} : {ok:false, message:statusText.textContent};
+  }
+});
+
 // 파일로 직접 실행할 때는 기존 방식으로 동작한다.
 if (location.protocol !== 'file:' && window.isSecureContext && 'serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => {
